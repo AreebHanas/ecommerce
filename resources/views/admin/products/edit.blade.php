@@ -1,34 +1,44 @@
 @extends('admin.layouts.app')
 
 @section('content')
-<h1 class="h3 mb-4">Edit Product #{{ $product->id }}</h1>
+<h1 class="h3 mb-4 text-light">Edit Product #{{ $product->id }}</h1>
 
-<form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data" class="card p-4 shadow-sm">
+@if ($errors->any())
+<div class="alert alert-danger">
+    <ul class="mb-0">
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data" class="card p-4 shadow-sm bg-dark text-light">
     @csrf @method('PUT')
 
     <div class="mb-3">
         <label class="form-label">Name</label>
-        <input name="name" value="{{ $product->name }}" class="form-control" required>
+        <input name="name" value="{{ $product->name }}" class="form-control bg-secondary text-light border-0" required>
     </div>
 
     <div class="mb-3">
         <label class="form-label">Slug</label>
-        <input name="slug" value="{{ $product->slug }}" class="form-control" required>
+        <input name="slug" value="{{ $product->slug }}" class="form-control bg-secondary text-light border-0" required>
     </div>
 
     <div class="mb-3">
         <label class="form-label">Price</label>
-        <input name="price" type="number" step="0.01" value="{{ $product->price }}" class="form-control" required>
+        <input name="price" type="number" step="0.01" value="{{ $product->price }}" class="form-control bg-secondary text-light border-0" required>
     </div>
 
     <div class="mb-3">
         <label class="form-label">Stock</label>
-        <input name="stock" type="number" value="{{ $product->stock }}" class="form-control" required>
+        <input name="stock" type="number" value="{{ $product->stock }}" class="form-control bg-secondary text-light border-0" required>
     </div>
 
     <div class="mb-3">
         <label class="form-label">Category</label>
-        <select name="category_id" class="form-select" required>
+        <select name="category_id" class="form-select bg-secondary text-light border-0" required>
             <option value="">--None--</option>
             @foreach($categories as $c)
                 <option value="{{ $c->id }}" @if($product->category_id == $c->id) selected @endif>{{ $c->name }}</option>
@@ -39,31 +49,30 @@
     <div class="mb-3">
         <label class="form-label">Current Image</label><br>
         @if($product->image)
-            <img src="{{ asset('storage/'.$product->image) }}" style="max-width:120px">
+            <img src="{{ asset('storage/'.$product->image) }}" style="max-width:120px; border-radius:6px;">
         @endif
     </div>
 
     <div class="mb-3">
         <label class="form-label">New Main Image</label>
-        <input type="file" name="image" class="form-control">
+        <input type="file" name="image" class="form-control bg-secondary text-light border-0">
     </div>
 
     <div class="mb-3">
         <label class="form-label">Existing Additional Images</label><br>
         @foreach($product->images as $img)
-            <img src="{{ asset('storage/'.$img->image) }}" style="max-width:100px" class="me-2 mb-2">
+            <img src="{{ asset('storage/'.$img->image) }}" style="max-width:100px; border-radius:6px;" class="me-2 mb-2">
         @endforeach
     </div>
 
     <div class="mb-3">
         <label class="form-label">Upload New Additional Images</label>
-        <!-- FilePond input -->
         <input type="file" name="images[]" id="images" multiple>
     </div>
 
     <div class="mb-3">
         <label class="form-label">Description</label>
-        <textarea name="description" class="form-control" rows="3">{{ $product->description }}</textarea>
+        <textarea name="description" class="form-control bg-secondary text-light border-0" rows="3">{{ $product->description }}</textarea>
     </div>
 
     <button type="submit" class="btn btn-primary">Save</button>
@@ -78,21 +87,38 @@
 <script src="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.js"></script>
 <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
 
+<style>
+    /* FilePond drag area smaller and themed */
+    .filepond--root {
+        font-size: 0.85rem;
+        height: 100px !important;
+        background-color: #2c2f48;
+        border-radius: 8px;
+    }
+
+    .filepond--drop-label {
+        color: #a6b7e2;
+        font-weight: 500;
+    }
+
+    .filepond--item-panel {
+        color: #ffffff;
+    }
+</style>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Register plugins
         FilePond.registerPlugin(
             FilePondPluginImagePreview,
             FilePondPluginFileValidateType,
             FilePondPluginFileValidateSize
         );
 
-        // Turn input into FilePond uploader
         FilePond.create(document.querySelector('#images'), {
             acceptedFileTypes: ['image/*'],
             allowMultiple: true,
             maxFileSize: '5MB',
-            storeAsFile: true // keep as standard file input for Laravel
+            storeAsFile: true
         });
     });
 </script>
